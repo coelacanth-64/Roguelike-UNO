@@ -21,17 +21,15 @@ public class Main {
         if (runUIGame) {
             System.out.println("Running game UI.");
             SwingUtilities.invokeLater(() -> {
+                RunSession runSession = new RunSession(handSize, deckSize, playerCount);
                 JFrame frame = new JFrame("Roguelike UNO");
-                GameGUI gui = new GameGUI();
+                GameGUI gui = new GameGUI(runSession);
 
                 frame.setContentPane(gui);
                 frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
                 frame.pack();
                 frame.setLocationRelativeTo(null);
                 frame.setVisible(true);
-
-                //gui.startGame();
-
             });
         }
 
