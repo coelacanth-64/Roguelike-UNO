@@ -9,7 +9,7 @@ import javax.swing.*;
 
 public class Main {
     public static boolean debug = true;
-    public static int handSize = 5;
+    public static int handSize = 4;
     public static int deckSize = 54;
     public static int playerCount = 2;
     public static int botPlayerIndex = 1;

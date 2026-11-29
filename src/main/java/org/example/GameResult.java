@@ -1,9 +1,8 @@
 package org.example;
 
-/**
- * Immutable summary of a completed level, containing the metrics used by the run
- * to settle its currency reward.
- */
+/*
+    Contains information about a played game after it is completed
+*/
 public final class GameResult {
     private final boolean playerWon;
     private final int completedTurns;

@@ -1,9 +1,8 @@
 package org.example;
 
-/**
- * Owns progress and currency across levels while creating a fresh GameData for
- * each level. A completed level can only be settled once before advancing.
- */
+/*
+    Used to keep track of game progress outside the single game. (Currency, completed rounds, etc.)
+*/
 public final class RunSession {
     private final int handSize;
     private final int deckSize;
@@ -54,9 +53,15 @@ public final class RunSession {
             throw new IllegalStateException("The current level has already been completed");
         }
 
-        int reward = result.playerWon()
-                ? Math.max(10, 10 + result.opponentCardsRemaining() - result.completedTurns())
-                : 0;
+        int reward;
+        if (result.playerWon()) {
+            reward = Math.max(15, 10 + (2 * result.opponentCardsRemaining()) + 20 - result.completedTurns());
+            if (Main.debug) {
+                System.out.println("Currency awarded: " + reward + " = max(15, 10 + (2 * " + result.opponentCardsRemaining() + " + 20 - " + result.completedTurns() + ")"); }
+        }
+        else {
+            reward = 0;
+        }
         currency += reward;
         completedLevels++;
         currentLevelCompleted = true;
