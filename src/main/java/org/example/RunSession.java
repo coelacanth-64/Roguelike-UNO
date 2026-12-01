@@ -58,9 +58,9 @@ public final class RunSession {
             reward = Math.max(15, 10 + (2 * result.opponentCardsRemaining()) + 20 - result.completedTurns() + (currency * 5 / 100));
             if (Main.debug) {
                 System.out.println("Currency awarded: " + reward +
-                        " = 10 + (2 * " + result.opponentCardsRemaining() + ") " +
+                        " = max(15, 10 + (2 * " + result.opponentCardsRemaining() + ") " +
                         "+ (20 - " + result.completedTurns() + ") " +
-                        "+ " + currency * 5 / 100 + " (5% of " + currency + ")");
+                        "+ " + currency * 5 / 100 + " (5% of " + currency + "))");
             }
         } else {
             reward = 0;
