@@ -245,6 +245,7 @@ public class GameGUI extends JPanel implements ColorChooser {
                     "Game Over! The bot won. Your run has been reset.",
                     "Game Over",
                     JOptionPane.INFORMATION_MESSAGE);
+            if (Main.debug) { System.out.println("bot won"); }
             resetToNewRun();
             return;
         }
