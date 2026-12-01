@@ -8,6 +8,7 @@ import java.util.List;
 
 public class GameGUI extends JPanel implements ColorChooser {
     private final RunSession runSession;
+    private final Runnable onGameCompleted;
     private GameData gameData;
     private final JPanel handPanel;
     private final JLabel statusLabel;
@@ -21,8 +22,9 @@ public class GameGUI extends JPanel implements ColorChooser {
     private int currentPlayer = 0;
     private boolean levelFinished = false;
 
-    public GameGUI(RunSession runSession) {
+    public GameGUI(RunSession runSession, Runnable onGameCompleted) {
         this.runSession = runSession;
+        this.onGameCompleted = onGameCompleted;
         this.gameData = runSession.getCurrentGame();
         this.backgroundImage = loadBackgroundImage("bg.png");
 
@@ -249,20 +251,11 @@ public class GameGUI extends JPanel implements ColorChooser {
         int reward = runSession.completeLevel(result);
         statusLabel.setText(winner + " wins!  Currency earned: " + reward);
         updateRunStats();
-
-        handPanel.removeAll();
-        JLabel winnerLabel = new JLabel("Winner: " + winner + "  |  Earned: " + reward);
-        winnerLabel.setForeground(Color.WHITE);
-        handPanel.add(winnerLabel);
-
-        JButton nextLevelButton = new JButton("Next Level");
-        nextLevelButton.addActionListener(e -> startNextLevel());
-        handPanel.add(nextLevelButton);
-        handPanel.revalidate();
-        handPanel.repaint();
+        onGameCompleted.run();
     }
 
-    private void startNextLevel() {
+    /** Starts the level after the shop has been dismissed. */
+    public void startNextLevel() {
         runSession.startNextLevel();
         gameData = runSession.getCurrentGame();
         turnCount = 0;

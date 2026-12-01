@@ -1,6 +1,7 @@
 package org.example;
 
 import javax.swing.*;
+import java.awt.*;
 
 /*
     Main should primarily be used to initialize the game itself, as well as passing specific
@@ -22,10 +23,24 @@ public class Main {
             System.out.println("Running game UI.");
             SwingUtilities.invokeLater(() -> {
                 RunSession runSession = new RunSession(handSize, deckSize, playerCount);
-                JFrame frame = new JFrame("Roguelike UNO");
-                GameGUI gui = new GameGUI(runSession);
+                CardLayout screenLayout = new CardLayout();
+                JPanel screens = new JPanel(screenLayout);
+                GameGUI[] gameGui = new GameGUI[1];
 
-                frame.setContentPane(gui);
+                StorePanel storePanel = new StorePanel(runSession, () -> {
+                    gameGui[0].startNextLevel();
+                    screenLayout.show(screens, "game");
+                });
+                gameGui[0] = new GameGUI(runSession, () -> {
+                    storePanel.refreshOffers();
+                    screenLayout.show(screens, "store");
+                });
+
+                screens.add(gameGui[0], "game");
+                screens.add(storePanel, "store");
+
+                JFrame frame = new JFrame("Roguelike UNO");
+                frame.setContentPane(screens);
                 frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
                 frame.pack();
                 frame.setLocationRelativeTo(null);
