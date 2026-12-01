@@ -20,7 +20,7 @@ public final class RunSession {
         this.handSize = handSize;
         this.deckSize = deckSize;
         this.playerCount = playerCount;
-        this.currency = 0;
+        this.currency = 100;
         this.completedLevels = 0;
         this.currentGame = createGame();
     }
@@ -55,11 +55,14 @@ public final class RunSession {
 
         int reward;
         if (result.playerWon()) {
-            reward = Math.max(15, 10 + (2 * result.opponentCardsRemaining()) + 20 - result.completedTurns());
+            reward = Math.max(15, 10 + (2 * result.opponentCardsRemaining()) + 20 - result.completedTurns() + (currency * 5 / 100));
             if (Main.debug) {
-                System.out.println("Currency awarded: " + reward + " = max(15, 10 + (2 * " + result.opponentCardsRemaining() + " + 20 - " + result.completedTurns() + ")"); }
-        }
-        else {
+                System.out.println("Currency awarded: " + reward +
+                        " = 10 + (2 * " + result.opponentCardsRemaining() + ") " +
+                        "+ (20 - " + result.completedTurns() + ") " +
+                        "+ " + currency * 5 / 100 + " (5% of " + currency + ")");
+            }
+        } else {
             reward = 0;
         }
         currency += reward;
@@ -75,6 +78,18 @@ public final class RunSession {
         }
         currentGame = createGame();
         currentLevelCompleted = false;
+    }
+
+    /**
+     * Discards the current run and starts over with a new game, zero currency,
+     * and no completed levels. Future run-owned inventory should also be cleared here.
+     */
+    public void resetRun() {
+        currency = 0;
+        completedLevels = 0;
+        currentLevelCompleted = false;
+        // Clear any future run-owned inventory here when that feature is introduced.
+        currentGame = createGame();
     }
 
     private GameData createGame() {

@@ -239,6 +239,16 @@ public class GameGUI extends JPanel implements ColorChooser {
         if (levelFinished) return;
         levelFinished = true;
 
+        if (!humanWon) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Game Over! The bot won. Your run has been reset.",
+                    "Game Over",
+                    JOptionPane.INFORMATION_MESSAGE);
+            resetToNewRun();
+            return;
+        }
+
         int opponentCardsRemaining = 0;
         int humanPlayerIndex = Main.botPlayerIndex == 0 ? 1 : 0;
         for (int i = 0; i < gameData.getPlayers().size(); i++) {
@@ -247,27 +257,41 @@ public class GameGUI extends JPanel implements ColorChooser {
             }
         }
 
-        GameResult result = new GameResult(humanWon, completedTurns, opponentCardsRemaining);
+        GameResult result = new GameResult(true, completedTurns, opponentCardsRemaining);
         int reward = runSession.completeLevel(result);
         statusLabel.setText(winner + " wins!  Currency earned: " + reward);
         updateRunStats();
         onGameCompleted.run();
     }
 
+    /** Resets all run and visible level state after a loss. */
+    private void resetToNewRun() {
+        runSession.resetRun();
+        gameData = runSession.getCurrentGame();
+        resetLevelDisplay();
+        scheduleBotTurn();
+    }
+
     /** Starts the level after the shop has been dismissed. */
     public void startNextLevel() {
         runSession.startNextLevel();
         gameData = runSession.getCurrentGame();
+        resetLevelDisplay();
+        scheduleBotTurn();
+    }
+
+    private void resetLevelDisplay() {
         turnCount = 0;
         completedTurns = 0;
         currentPlayer = 0;
         levelFinished = false;
-        statusLabel.setText("Player " + (currentPlayer + 1) + "'s Turn");
+        statusLabel.setText(currentPlayer == Main.botPlayerIndex
+                ? "Bot's Turn"
+                : "Player " + (currentPlayer + 1) + "'s Turn");
         refreshHand();
         updateDiscardDisplay();
         updateTurnStats();
         updateRunStats();
-        scheduleBotTurn();
     }
 
     private ImageIcon loadCardIcon(String imagePath) {

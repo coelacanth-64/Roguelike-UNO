@@ -7,8 +7,8 @@ import java.util.concurrent.ThreadLocalRandom;
 /** A simple between-level shop screen with two placeholder offers. */
 public final class StorePanel extends JPanel {
     private static final int SLOT_COUNT = 2;
-    private static final int BASE_COST = 30;
-    private static final int COST_VARIANCE = 20;
+    private static final int BASE_COST = 25;
+    private static final int COST_VARIANCE = 10;
 
     private final RunSession runSession;
     private final Runnable onContinue;
