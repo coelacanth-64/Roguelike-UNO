@@ -109,7 +109,7 @@ public class GameData {
             }
             p.handInit(handSize, deck);
             p.turnValue = i;
-            players.add(p); // A - Player 5 is initialized as the Bot
+            players.add(p); // A - Player 1 is initialized as the Bot
         }
         
         
@@ -327,5 +327,109 @@ public class GameData {
         if (players.isEmpty())
             return -1;
         return Math.floorMod(turnCount, players.size());
+    }
+    
+     // Hand Swap Item
+    public void swapHands(int playerA, int playerB) {
+        Player first = players.get(playerA);
+        Player second = players.get(playerB);
+
+        ArrayList<Integer> temp = new ArrayList<>(first.hand);
+
+        first.hand.clear();
+        first.hand.addAll(second.hand);
+
+        second.hand.clear();
+        second.hand.addAll(temp);
+    }
+    
+    // Sticky Hand: steal a random card from another player
+    public boolean stealRandomCard(int thiefIndex, int targetIndex) {
+        if (thiefIndex < 0 || targetIndex < 0
+            || thiefIndex >= players.size()
+            || targetIndex >= players.size()
+            || thiefIndex == targetIndex) {
+            return false;
+        }
+
+        Player thief = players.get(thiefIndex);
+        Player target = players.get(targetIndex);
+
+        if (target.hand.isEmpty()) {
+            return false;
+        }
+
+        int randomIndex = (int) (Math.random() * target.hand.size());
+
+        Integer stolenCard = target.hand.remove(randomIndex);
+        thief.hand.add(stolenCard);
+
+        return true;
+    }
+    
+    // Knife: Remove a selected card from the player's own hand
+    public boolean removeCardFromHand(int playerIndex, int cardIndex) {
+
+    // Validate player index
+    if (playerIndex < 0 || playerIndex >= players.size()) {
+        return false;
+    }
+
+    Player player = players.get(playerIndex);
+
+    // Validate card index
+    if (cardIndex < 0 || cardIndex >= player.hand.size()) {
+        return false;
+    }
+
+    // Remove selected card
+    player.hand.remove(cardIndex);
+
+    return true;
+    }
+    
+    // Gun: Remove a random card from the opponent's hand
+    public boolean removeRandomCardFromHand(int playerIndex) {
+
+    // Validate player index
+    if (playerIndex < 0 || playerIndex >= players.size()) {
+        return false;
+    }
+
+    Player player = players.get(playerIndex);
+
+    // Check if the player has any cards
+    if (player.hand.isEmpty()) {
+        return false;
+    }
+
+    // Select a random card
+    int randomIndex = generator.nextInt(player.hand.size());
+
+    // Remove the selected card
+    player.hand.remove(randomIndex);
+
+    return true;
+    }
+    
+    // Magic Trick: Randomize the order of a player's hand
+    public boolean randomizeHand(int playerIndex) {
+
+    // Validate player index
+    if (playerIndex < 0 || playerIndex >= players.size()) {
+        return false;
+    }
+
+    Player player = players.get(playerIndex);
+
+    // Need at least two cards to shuffle
+    if (player.hand.size() < 2) {
+        return false;
+    }
+
+    // Shuffle the player's hand
+    Collections.shuffle(player.hand, generator);
+
+    return true;
     }
 }
