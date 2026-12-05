@@ -14,7 +14,7 @@ public final class RunSession {
     private final int handSize;
     private final int deckSize;
     private final int playerCount;
-    private static final int STARTING_CURRENCY = 0;
+    private static final int STARTING_CURRENCY = 1000;
 
     private GameData currentGame;
     private int currency;
@@ -154,7 +154,7 @@ public final class RunSession {
 
     // Resets the run, including currency, progression, and all item counts
     public void resetRun() {
-        currency = 0;
+        currency = STARTING_CURRENCY;
         completedLevels = 0;
         currentLevelCompleted = false;
         for (ShopItem item : ShopItem.values()) {

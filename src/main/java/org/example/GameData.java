@@ -412,24 +412,25 @@ public class GameData {
     return true;
     }
     
-    // Magic Trick: Randomize the order of a player's hand
+    // Magic Trick: Replace player hand with random cards
     public boolean randomizeHand(int playerIndex) {
 
-    // Validate player index
-    if (playerIndex < 0 || playerIndex >= players.size()) {
-        return false;
-    }
+        if (playerIndex < 0 || playerIndex >= players.size()) {
+            return false;
+        }
 
-    Player player = players.get(playerIndex);
+        Player player = players.get(playerIndex);
+        int handSize = player.hand.size();
+        if (handSize == 0) {
+            return false;
+        }
 
-    // Need at least two cards to shuffle
-    if (player.hand.size() < 2) {
-        return false;
-    }
-
-    // Shuffle the player's hand
-    Collections.shuffle(player.hand, generator);
-
-    return true;
+        // Put the current hand back into the draw pool, then shuffle and deal
+        // the same number of cards. This keeps the hand size unchanged.
+        deck.addAll(player.hand);
+        player.hand.clear();
+        Collections.shuffle(deck, generator);
+        List<Integer> replacementCards = drawCards(playerIndex, handSize);
+        return replacementCards.size() == handSize;
     }
 }

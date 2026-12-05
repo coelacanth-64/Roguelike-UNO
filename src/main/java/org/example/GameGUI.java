@@ -201,7 +201,7 @@ public class GameGUI extends JPanel implements ColorChooser {
                     "Magic Trick", JOptionPane.WARNING_MESSAGE);
             return false;
         }
-        JOptionPane.showMessageDialog(this, "Abracadabra! Your cards have been shuffled!");
+        JOptionPane.showMessageDialog(this, "Abracadabra! Your cards have been swapped!");
         return true;
     }
 

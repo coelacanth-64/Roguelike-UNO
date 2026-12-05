@@ -17,6 +17,7 @@ public final class StorePanel extends JPanel {
     private final Runnable onContinue;
     private final JLabel currencyLabel;
     private final JLabel inventoryLabel;
+    private final JButton continueButton;
     private final JButton[] offerButtons = new JButton[SLOT_COUNT];
     private final JLabel[] itemLabels = new JLabel[SLOT_COUNT];
     private final JLabel[] costLabels = new JLabel[SLOT_COUNT];
@@ -51,7 +52,7 @@ public final class StorePanel extends JPanel {
         accountPanel.add(inventoryLabel);
         footer.add(accountPanel, BorderLayout.WEST);
 
-        JButton continueButton = new JButton("Continue to Next Round");
+        continueButton = new JButton();
         continueButton.addActionListener(event -> this.onContinue.run());
         footer.add(continueButton, BorderLayout.EAST);
         add(footer, BorderLayout.SOUTH);
@@ -61,6 +62,7 @@ public final class StorePanel extends JPanel {
 
     /** Selects two distinct items, randomizes their prices, and updates account details. */
     public void refreshOffers() {
+        continueButton.setText("Continue to level " + runSession.getCurrentLevel());
         List<ShopItem> shuffledItems = new ArrayList<>(List.of(ShopItem.values()));
         Collections.shuffle(shuffledItems);
 
