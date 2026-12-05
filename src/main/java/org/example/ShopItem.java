@@ -1,15 +1,13 @@
 package org.example;
 
-/** Identifiers for the eight placeholder items currently available to the shop. */
+/** Identifiers for the six power-ups available in the shop. */
 public enum ShopItem {
-    ITEM_1("Item 1"),
-    ITEM_2("Item 2"),
-    ITEM_3("Item 3"),
-    ITEM_4("Item 4"),
-    ITEM_5("Item 5"),
-    ITEM_6("Item 6"),
-    ITEM_7("Item 7"),
-    ITEM_8("Item 8");
+    ITEM_1("Hand Swap"),
+    ITEM_2("Sticky Hand"),
+    ITEM_3("Knife"),
+    ITEM_4("Gun"),
+    ITEM_5("Magic Trick"),
+    ITEM_6("Peek");
 
     private final String displayName;
 
