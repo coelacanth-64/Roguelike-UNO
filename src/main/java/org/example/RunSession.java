@@ -1,6 +1,9 @@
 package org.example;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /*
@@ -18,6 +21,7 @@ public final class RunSession {
     private int completedLevels;
     private boolean currentLevelCompleted;
     private final EnumMap<ShopItem, Integer> inventory = new EnumMap<>(ShopItem.class);
+    private final List<ShopItem> itemAcquisitionOrder = new ArrayList<>();
 
     public RunSession(int handSize, int deckSize, int playerCount) {
         if (handSize < 0 || deckSize < 0 || playerCount <= 0) {
@@ -58,6 +62,11 @@ public final class RunSession {
         return inventory.get(item);
     }
 
+    /** Returns currently owned items in the order they were first purchased. */
+    public List<ShopItem> getOwnedItemsInAcquisitionOrder() {
+        return Collections.unmodifiableList(new ArrayList<>(itemAcquisitionOrder));
+    }
+
     /** Consumes one owned copy, returning false when none are available. */
     public boolean consumeItem(ShopItem item) {
         if (item == null) {
@@ -67,7 +76,11 @@ public final class RunSession {
         if (count <= 0) {
             return false;
         }
-        inventory.put(item, count - 1);
+        int remaining = count - 1;
+        inventory.put(item, remaining);
+        if (remaining == 0) {
+            itemAcquisitionOrder.remove(item);
+        }
         return true;
     }
 
@@ -89,7 +102,11 @@ public final class RunSession {
         }
 
         currency -= cost;
-        inventory.put(item, inventory.get(item) + 1);
+        int count = inventory.get(item);
+        inventory.put(item, count + 1);
+        if (count == 0) {
+            itemAcquisitionOrder.add(item);
+        }
         return true;
     }
 
@@ -143,6 +160,7 @@ public final class RunSession {
         for (ShopItem item : ShopItem.values()) {
             inventory.put(item, 0);
         }
+        itemAcquisitionOrder.clear();
         currentGame = createGame();
         if (Main.debug) {
             System.out.println(getInventory());
