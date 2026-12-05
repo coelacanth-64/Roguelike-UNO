@@ -58,6 +58,19 @@ public final class RunSession {
         return inventory.get(item);
     }
 
+    /** Consumes one owned copy, returning false when none are available. */
+    public boolean consumeItem(ShopItem item) {
+        if (item == null) {
+            throw new IllegalArgumentException("item cannot be null");
+        }
+        int count = inventory.get(item);
+        if (count <= 0) {
+            return false;
+        }
+        inventory.put(item, count - 1);
+        return true;
+    }
+
     // Returns the current run inventory
     public Map<ShopItem, Integer> getInventory() {
         return java.util.Collections.unmodifiableMap(new EnumMap<>(inventory));
