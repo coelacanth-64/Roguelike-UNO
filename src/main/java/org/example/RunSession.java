@@ -1,17 +1,23 @@
 package org.example;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 /*
     Used to keep track of game progress outside the single game. (Currency, completed rounds, etc.)
 */
+
 public final class RunSession {
     private final int handSize;
     private final int deckSize;
     private final int playerCount;
+    private static final int STARTING_CURRENCY = 0;
 
     private GameData currentGame;
     private int currency;
     private int completedLevels;
     private boolean currentLevelCompleted;
+    private final EnumMap<ShopItem, Integer> inventory = new EnumMap<>(ShopItem.class);
 
     public RunSession(int handSize, int deckSize, int playerCount) {
         if (handSize < 0 || deckSize < 0 || playerCount <= 0) {
@@ -20,8 +26,11 @@ public final class RunSession {
         this.handSize = handSize;
         this.deckSize = deckSize;
         this.playerCount = playerCount;
-        this.currency = 0;
+        this.currency = STARTING_CURRENCY;
         this.completedLevels = 0;
+        for (ShopItem item : ShopItem.values()) {
+            inventory.put(item, 0);
+        }
         this.currentGame = createGame();
     }
 
@@ -41,10 +50,39 @@ public final class RunSession {
         return completedLevels + 1;
     }
 
-    /**
-     * Settles a completed level and returns the amount of currency awarded.
-     * Rewards are granted only for a player victory.
-     */
+    // Returns the number of copies of a specific item
+    public int getItemCount(ShopItem item) {
+        if (item == null) {
+            throw new IllegalArgumentException("item cannot be null");
+        }
+        return inventory.get(item);
+    }
+
+    // Returns the current run inventory
+    public Map<ShopItem, Integer> getInventory() {
+        return java.util.Collections.unmodifiableMap(new EnumMap<>(inventory));
+    }
+
+    // Purchase items, returns false if balance is insufficient.
+    public boolean purchaseItem(ShopItem item, int cost) {
+        if (item == null) {
+            throw new IllegalArgumentException("item cannot be null");
+        }
+        if (cost < 0) {
+            throw new IllegalArgumentException("cost cannot be negative");
+        }
+        if (currency < cost) {
+            return false;
+        }
+
+        currency -= cost;
+        inventory.put(item, inventory.get(item) + 1);
+        return true;
+    }
+
+    /*
+        Ends a completed game and give currency based on a percentage of current currency, opponent cards, and turn count
+    */
     public int completeLevel(GameResult result) {
         if (result == null) {
             throw new IllegalArgumentException("result cannot be null");
@@ -55,12 +93,19 @@ public final class RunSession {
 
         int reward;
         if (result.playerWon()) {
-            reward = Math.max(15, 10 + (2 * result.opponentCardsRemaining()) + 20 - result.completedTurns());
+            reward = Math.max(15, 10 + (2 * result.opponentCardsRemaining()) + 20 - result.completedTurns() + (currency * 5 / 100));
             if (Main.debug) {
-                System.out.println("Currency awarded: " + reward + " = max(15, 10 + (2 * " + result.opponentCardsRemaining() + " + 20 - " + result.completedTurns() + ")"); }
-        }
-        else {
+                System.out.println("Currency awarded: " + reward +
+                        " = Highest between 15 or (10 + (2 * " + result.opponentCardsRemaining() + ") " +
+                        "+ (20 - " + result.completedTurns() + ") " +
+                        "+ " + currency * 5 / 100 + " (5% of " + currency + ")).");
+            }
+        } else {
             reward = 0;
+        }
+        if (Main.debug) {
+            System.out.println(getInventory());
+            System.out.println("total currency: " + currency);
         }
         currency += reward;
         completedLevels++;
@@ -68,13 +113,28 @@ public final class RunSession {
         return reward;
     }
 
-    /** Starts a fresh level while preserving completed-level count and currency. */
+    // Starts a new level with same currency and inventory
     public void startNextLevel() {
         if (!currentLevelCompleted) {
             throw new IllegalStateException("Complete the current level before starting the next one");
         }
         currentGame = createGame();
         currentLevelCompleted = false;
+    }
+
+    // Resets the run, including currency, progression, and all item counts
+    public void resetRun() {
+        currency = 0;
+        completedLevels = 0;
+        currentLevelCompleted = false;
+        for (ShopItem item : ShopItem.values()) {
+            inventory.put(item, 0);
+        }
+        currentGame = createGame();
+        if (Main.debug) {
+            System.out.println(getInventory());
+            System.out.println((currency));
+        }
     }
 
     private GameData createGame() {

@@ -8,6 +8,7 @@ import java.util.List;
 
 public class GameGUI extends JPanel implements ColorChooser {
     private final RunSession runSession;
+    private final Runnable onGameCompleted;
     private GameData gameData;
     private final JPanel handPanel;
     private final JButton handSwapButton;
@@ -39,8 +40,9 @@ public class GameGUI extends JPanel implements ColorChooser {
     private int currentPlayer = 0;
     private boolean levelFinished = false;
 
-    public GameGUI(RunSession runSession) {
+    public GameGUI(RunSession runSession, Runnable onGameCompleted) {
         this.runSession = runSession;
+        this.onGameCompleted = onGameCompleted;
         this.gameData = runSession.getCurrentGame();
         this.backgroundImage = loadBackgroundImage("bg.png");
 
@@ -583,6 +585,17 @@ handPanel.repaint();
         if (levelFinished) return;
         levelFinished = true;
 
+        if (!humanWon) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Game Over! The bot won. Your run has been reset.",
+                    "Game Over",
+                    JOptionPane.INFORMATION_MESSAGE);
+            if (Main.debug) { System.out.println("bot won"); }
+            resetToNewRun();
+            return;
+        }
+
         int opponentCardsRemaining = 0;
         int humanPlayerIndex = Main.botPlayerIndex == 0 ? 1 : 0;
         for (int i = 0; i < gameData.getPlayers().size(); i++) {
@@ -591,36 +604,41 @@ handPanel.repaint();
             }
         }
 
-        GameResult result = new GameResult(humanWon, completedTurns, opponentCardsRemaining);
+        GameResult result = new GameResult(true, completedTurns, opponentCardsRemaining);
         int reward = runSession.completeLevel(result);
         statusLabel.setText(winner + " wins!  Currency earned: " + reward);
         updateRunStats();
-
-        handPanel.removeAll();
-        JLabel winnerLabel = new JLabel("Winner: " + winner + "  |  Earned: " + reward);
-        winnerLabel.setForeground(Color.WHITE);
-        handPanel.add(winnerLabel);
-
-        JButton nextLevelButton = new JButton("Next Level");
-        nextLevelButton.addActionListener(e -> startNextLevel());
-        handPanel.add(nextLevelButton);
-        handPanel.revalidate();
-        handPanel.repaint();
+        onGameCompleted.run();
     }
 
-    private void startNextLevel() {
+    /** Resets all run and visible level state after a loss. */
+    private void resetToNewRun() {
+        runSession.resetRun();
+        gameData = runSession.getCurrentGame();
+        resetLevelDisplay();
+        scheduleBotTurn();
+    }
+
+    /** Starts the level after the shop has been dismissed. */
+    public void startNextLevel() {
         runSession.startNextLevel();
         gameData = runSession.getCurrentGame();
+        resetLevelDisplay();
+        scheduleBotTurn();
+    }
+
+    private void resetLevelDisplay() {
         turnCount = 0;
         completedTurns = 0;
         currentPlayer = 0;
         levelFinished = false;
-        statusLabel.setText("Player " + (currentPlayer + 1) + "'s Turn");
+        statusLabel.setText(currentPlayer == Main.botPlayerIndex
+                ? "Bot's Turn"
+                : "Player " + (currentPlayer + 1) + "'s Turn");
         refreshHand();
         updateDiscardDisplay();
         updateTurnStats();
         updateRunStats();
-        scheduleBotTurn();
     }
     
     private void updateHandSwapUI() {
