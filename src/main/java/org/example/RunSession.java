@@ -14,7 +14,8 @@ public final class RunSession {
     private final int handSize;
     private final int deckSize;
     private final int playerCount;
-    private static final int STARTING_CURRENCY = 1000;
+    private static final int STARTING_CURRENCY = 30;
+    private static final int STARTING_ITEM_COUNT = 0;
 
     private GameData currentGame;
     private int currency;
@@ -33,7 +34,8 @@ public final class RunSession {
         this.currency = STARTING_CURRENCY;
         this.completedLevels = 0;
         for (ShopItem item : ShopItem.values()) {
-            inventory.put(item, 0);
+            if (Main.debug) { inventory.put(item, 20);}
+            else { inventory.put(item, STARTING_ITEM_COUNT); }
         }
         this.currentGame = createGame();
     }
