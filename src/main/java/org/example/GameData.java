@@ -82,6 +82,10 @@ public class GameData {
        Initializes discard pile with a blank card,
        Initializes a given amount of players, and their hands taken from the deck, with a given hand size */
     public void initGame(int handSize, int deckSize, int numPlayers) {
+        initGame(handSize, deckSize, numPlayers, Main.botPlayerIndex, 1);
+    }
+
+    public void initGame(int handSize, int deckSize, int numPlayers, int botPlayerIndex, int currentLevel) {
         deckInit(deckSize);
         discardInit();
         players.clear();
@@ -97,22 +101,23 @@ public class GameData {
         }
 
         for (int i = 0; i < numPlayers; i++) { //A - Edited to add the Bot
-            //Player p = new Player();
-            // p.handInit(handSize, deck);
-            // p.turnValue = i;
-            //players.add(p);
             Player p;
-            if (i == Main.botPlayerIndex){
+            if (i == botPlayerIndex){
                 p = new Bot();
             }else{
                 p = new Player();
             }
-            p.handInit(handSize, deck);
+
+            int startingCards = handSize;
+            if (i != botPlayerIndex) {
+                startingCards += currentLevel;
+            }
+
+            p.handInit(startingCards, deck);
             p.turnValue = i;
             players.add(p); // A - Player 1 is initialized as the Bot
         }
-        
-        
+
         if (Main.debug) {
             System.out.println(colorID);
             System.out.println(value);
@@ -328,7 +333,7 @@ public class GameData {
             return -1;
         return Math.floorMod(turnCount, players.size());
     }
-    
+
      // Hand Swap Item
     public void swapHands(int playerA, int playerB) {
         Player first = players.get(playerA);
@@ -342,7 +347,7 @@ public class GameData {
         second.hand.clear();
         second.hand.addAll(temp);
     }
-    
+
     // Sticky Hand: steal a random card from another player
     public boolean stealRandomCard(int thiefIndex, int targetIndex) {
         if (thiefIndex < 0 || targetIndex < 0
@@ -366,7 +371,7 @@ public class GameData {
 
         return true;
     }
-    
+
     // Knife: Remove a selected card from the player's own hand
     public boolean removeCardFromHand(int playerIndex, int cardIndex) {
 
@@ -387,7 +392,7 @@ public class GameData {
 
     return true;
     }
-    
+
     // Gun: Remove a random card from the opponent's hand
     public boolean removeRandomCardFromHand(int playerIndex) {
 
@@ -411,7 +416,7 @@ public class GameData {
 
     return true;
     }
-    
+
     // Magic Trick: Replace player hand with random cards
     public boolean randomizeHand(int playerIndex) {
 
