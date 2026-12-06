@@ -170,7 +170,7 @@ public final class RunSession {
 
     private GameData createGame() {
         GameData game = new GameData();
-        game.initGame(handSize, deckSize, playerCount);
+        game.initGame(handSize, deckSize, playerCount, Main.botPlayerIndex, getCurrentLevel());
         return game;
     }
 }
