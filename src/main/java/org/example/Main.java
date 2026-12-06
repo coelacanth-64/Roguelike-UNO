@@ -10,8 +10,8 @@ import java.awt.*;
 
 public class Main {
     public static boolean debug = true;
-    public static int handSize = 1;
-    public static int deckSize = 54;
+    public static int handSize = 3;
+    public static int deckSize = 52;
     public static int playerCount = 2;
     public static int botPlayerIndex = 1;
     public static boolean runUIGame = true;
