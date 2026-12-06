@@ -592,15 +592,11 @@ public class GameGUI extends JPanel implements ColorChooser {
             handPanel.add(cardButton);
         }
 
-        if (!knifeSelectionMode
-                && !gameData.checkHandPlayable(
-                currentPlayer)
-                && gameData.isGameEnabled()) {
+        if (!knifeSelectionMode && !gameData.checkHandPlayable(currentPlayer) && gameData.isGameEnabled()) {
+            /*
             JButton passButton =
                     new JButton(
-                            "Pass turn "
-                                    + "(no playable cards; "
-                                    + "no cards to draw)");
+                            "Pass turn " + "(no playable cards; " + "no cards to draw)");
 
             passButton.setEnabled(true);
 
@@ -608,9 +604,11 @@ public class GameGUI extends JPanel implements ColorChooser {
                 if (!isDrawing) {
                     passTurn();
                 }
+
             });
 
             handPanel.add(passButton);
+            */
         }
 
         handPanel.revalidate();
