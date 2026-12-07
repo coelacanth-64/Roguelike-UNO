@@ -7,7 +7,7 @@ import java.awt.*;
     Main initializes the menu and the game screens.
 */
 public class Main {
-    public static boolean debug = true;
+    public static boolean debug = false;
     public static int handSize = 3;
     public static int deckSize = 52;
     public static int playerCount = 2;

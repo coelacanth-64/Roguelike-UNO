@@ -10,6 +10,8 @@ import java.util.Map;
 
 public class GameGUI extends JPanel implements ColorChooser {
     private static final int DRAW_DELAY_MS = 100;
+    private static final int POWER_UP_IMAGE_WIDTH = 105;
+    private static final int POWER_UP_IMAGE_HEIGHT = 147; // 5:7, matching 750x1050
 
     private final RunSession runSession;
     private final Runnable onGameCompleted;
@@ -23,15 +25,16 @@ public class GameGUI extends JPanel implements ColorChooser {
     private final Map<ShopItem, JPanel> powerUpComponents = new EnumMap<>(ShopItem.class);
     private final Map<ShopItem, JButton> powerUpButtons = new EnumMap<>(ShopItem.class);
     private final Map<ShopItem, JLabel> powerUpUsesLabels = new EnumMap<>(ShopItem.class);
+    private final Map<ShopItem, Image> powerUpImages = new EnumMap<>(ShopItem.class);
 
     private Image backgroundImage;
-    private int turnCount = 0;
-    private int completedTurns = 0;
-    private int currentPlayer = 0;
-    private boolean levelFinished = false;
-    private boolean knifeSelectionMode = false;
-    private boolean peekMode = false;
-    private boolean isDrawing = false;
+    private int turnCount;
+    private int completedTurns;
+    private int currentPlayer;
+    private boolean levelFinished;
+    private boolean knifeSelectionMode;
+    private boolean peekMode;
+    private boolean isDrawing;
     private int activeWildColor = 1;
 
     public GameGUI(RunSession runSession, Runnable onGameCompleted) {
@@ -45,15 +48,9 @@ public class GameGUI extends JPanel implements ColorChooser {
 
         JPanel statusPanel = new JPanel(new GridLayout(3, 1));
         statusPanel.setOpaque(false);
-        statusLabel = new JLabel("Player " + (currentPlayer + 1) + "'s Turn", SwingConstants.CENTER);
-        statusLabel.setForeground(Color.LIGHT_GRAY);
-        statusLabel.setFont(new Font("Georgia", Font.BOLD, 20));
-        turnStatsLabel = new JLabel("", SwingConstants.CENTER);
-        turnStatsLabel.setForeground(Color.LIGHT_GRAY);
-        turnStatsLabel.setFont(new Font("Georgia", Font.BOLD, 30));
-        runStatsLabel = new JLabel("", SwingConstants.CENTER);
-        runStatsLabel.setForeground(Color.LIGHT_GRAY);
-        runStatsLabel.setFont(new Font("Georgia", Font.BOLD, 20));
+        statusLabel = createStatusLabel("Player " + (currentPlayer + 1) + "'s Turn", 20);
+        turnStatsLabel = createStatusLabel("", 30);
+        runStatsLabel = createStatusLabel("", 20);
         statusPanel.add(statusLabel);
         statusPanel.add(turnStatsLabel);
         statusPanel.add(runStatsLabel);
@@ -98,40 +95,70 @@ public class GameGUI extends JPanel implements ColorChooser {
         updateRunStats();
     }
 
+    private JLabel createStatusLabel(String text, int size) {
+        JLabel label = new JLabel(text, SwingConstants.CENTER);
+        label.setForeground(Color.LIGHT_GRAY);
+        label.setFont(new Font("Georgia", Font.BOLD, size));
+        return label;
+    }
+
     private void addPowerUp(ShopItem item, String name) {
-        JPanel component = new JPanel(new BorderLayout(2, 2));
+        JPanel component = new JPanel();
+        component.setLayout(new BoxLayout(component, BoxLayout.Y_AXIS));
         component.setOpaque(false);
 
-        // The image files are expected in src/main/resources at the classpath root.
-        JButton button = new JButton();
+        String imagePath = powerUpImagePath(item);
+        URL imageURL = getClass().getClassLoader().getResource(imagePath);
+        if (imageURL != null) {
+            powerUpImages.put(item, new ImageIcon(imageURL).getImage());
+        }
+
+        JButton button = new JButton() {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                Image image = powerUpImages.get(item);
+                if (image == null) {
+                    super.paintComponent(graphics);
+                    graphics.setColor(Color.LIGHT_GRAY);
+                    graphics.setFont(new Font("Georgia", Font.BOLD, 12));
+                    FontMetrics metrics = graphics.getFontMetrics();
+                    int x = (getWidth() - metrics.stringWidth(name)) / 2;
+                    int y = (getHeight() + metrics.getAscent()) / 2;
+                    graphics.drawString(name, x, y);
+                    return;
+                }
+
+                Graphics2D g2 = (Graphics2D) graphics.create();
+                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                        RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                g2.drawImage(image, 0, 0, getWidth(), getHeight(), this);
+                g2.dispose();
+            }
+        };
         button.setToolTipText(name);
         button.getAccessibleContext().setAccessibleName(name);
-        button.setPreferredSize(new Dimension(112, 104));
+        Dimension imageSize = new Dimension(POWER_UP_IMAGE_WIDTH, POWER_UP_IMAGE_HEIGHT);
+        button.setPreferredSize(imageSize);
+        button.setMinimumSize(imageSize);
+        button.setMaximumSize(imageSize);
         button.setBorderPainted(false);
         button.setContentAreaFilled(false);
         button.setFocusPainted(false);
         button.setOpaque(false);
         button.setRolloverEnabled(false);
-        button.setToolTipText(name);
-        button.getAccessibleContext().setAccessibleName(name);
-        button.setPreferredSize(new Dimension(112, 104));
-        String imagePath = powerUpImagePath(item);
-        URL imageURL = getClass().getClassLoader().getResource(imagePath);
-        if (imageURL != null) {
-            ImageIcon sourceIcon = new ImageIcon(imageURL);
-            Image scaled = sourceIcon.getImage().getScaledInstance(72, 72, Image.SCALE_SMOOTH);
-            button.setIcon(new ImageIcon(scaled));
-        } else {
-            // Keep the item usable if an image resource is missing.
-            button.setText(name);
-        }
+        button.setAlignmentX(Component.CENTER_ALIGNMENT);
         button.addActionListener(event -> usePowerUp(item));
 
         JLabel usesLabel = new JLabel("Uses left: 0", SwingConstants.CENTER);
         usesLabel.setForeground(Color.LIGHT_GRAY);
         usesLabel.setFont(new Font("Georgia", Font.BOLD, 12));
-        component.add(button, BorderLayout.CENTER);
-        component.add(usesLabel, BorderLayout.SOUTH);
+        usesLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        component.add(Box.createVerticalGlue());
+        component.add(button);
+        component.add(usesLabel);
+        component.add(Box.createVerticalGlue());
+
         powerUpComponents.put(item, component);
         powerUpButtons.put(item, button);
         powerUpUsesLabels.put(item, usesLabel);
@@ -160,28 +187,21 @@ public class GameGUI extends JPanel implements ColorChooser {
 
         boolean succeeded;
         switch (item) {
-            case ITEM_1:
+            case ITEM_1 -> {
                 gameData.swapHands(currentPlayer, Main.botPlayerIndex);
                 statusLabel.setText("Hand Swap: You swapped hands with your opponent.");
                 succeeded = true;
-                break;
-            case ITEM_2:
+            }
+            case ITEM_2 -> {
                 succeeded = gameData.stealRandomCard(currentPlayer, Main.botPlayerIndex);
                 statusLabel.setText(succeeded
                         ? "Sticky Hand: You grabbed a card with the sticky hand!"
                         : "Sticky Hand: The bot has no cards to steal!");
-                break;
-            case ITEM_4:
-                succeeded = useGun();
-                break;
-            case ITEM_5:
-                succeeded = useMagicTrick();
-                break;
-            case ITEM_6:
-                succeeded = usePeek();
-                break;
-            default:
-                succeeded = false;
+            }
+            case ITEM_4 -> succeeded = useGun();
+            case ITEM_5 -> succeeded = useMagicTrick();
+            case ITEM_6 -> succeeded = usePeek();
+            default -> succeeded = false;
         }
 
         if (succeeded) {
@@ -228,11 +248,9 @@ public class GameGUI extends JPanel implements ColorChooser {
 
         knifeSelectionMode = false;
         runSession.consumeItem(ShopItem.ITEM_3);
-
         if (!gameData.isGameEnabled()) {
             boolean humanWon = currentPlayer != Main.botPlayerIndex;
-            String winner = humanWon ? "Player " + (currentPlayer + 1) : "Bot";
-            finishLevel(winner, humanWon);
+            finishLevel(humanWon ? "Player " + (currentPlayer + 1) : "Bot", humanWon);
             return;
         }
 
@@ -249,13 +267,11 @@ public class GameGUI extends JPanel implements ColorChooser {
             statusLabel.setText("Gun: Your opponent has no cards to remove!");
             return false;
         }
-
         if (!gameData.isGameEnabled()) {
             runSession.consumeItem(ShopItem.ITEM_4);
             finishLevel("Bot", false);
             return true;
         }
-
         statusLabel.setText("Gun: You shot one of your opponent's cards out of their hand!");
         return true;
     }
@@ -273,7 +289,8 @@ public class GameGUI extends JPanel implements ColorChooser {
     private boolean usePeek() {
         List<Integer> opponentHand = gameData.getPlayerHand(getOpponentIndex());
         if (opponentHand.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Your opponent has no cards!", "Peek", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Your opponent has no cards!", "Peek",
+                    JOptionPane.INFORMATION_MESSAGE);
             return false;
         }
         peekMode = true;
@@ -307,13 +324,8 @@ public class GameGUI extends JPanel implements ColorChooser {
     }
 
     private Image loadBackgroundImage(String fileName) {
-        try {
-            URL imageURL = getClass().getClassLoader().getResource(fileName);
-            return imageURL == null ? null : new ImageIcon(imageURL).getImage();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
+        URL imageURL = getClass().getClassLoader().getResource(fileName);
+        return imageURL == null ? null : new ImageIcon(imageURL).getImage();
     }
 
     private void updateDiscardDisplay() {
@@ -353,7 +365,6 @@ public class GameGUI extends JPanel implements ColorChooser {
             handPanel.repaint();
             return;
         }
-
         if (currentPlayer == Main.botPlayerIndex) {
             JLabel botLabel = new JLabel("Bot is thinking...");
             botLabel.setForeground(Color.LIGHT_GRAY);
@@ -392,8 +403,6 @@ public class GameGUI extends JPanel implements ColorChooser {
             });
             handPanel.add(cardButton);
         }
-
-        // Passing is intentionally omitted in this version of the UI.
         handPanel.revalidate();
         handPanel.repaint();
     }
@@ -470,7 +479,6 @@ public class GameGUI extends JPanel implements ColorChooser {
             drawnCount[0]++;
             updateTurnStats();
             refreshHand();
-
             if (drawnCount[0] >= penaltyCount && gameData.checkHandPlayable(playerIndex)) {
                 finishDrawing(timer, playerIndex, onComplete);
             }
@@ -562,11 +570,9 @@ public class GameGUI extends JPanel implements ColorChooser {
         completedTurns++;
         updateTurnStats();
         updateDiscardDisplay();
-
         if (result.playerWon) {
             boolean humanWon = currentPlayer != Main.botPlayerIndex;
-            String winner = humanWon ? "Player " + (currentPlayer + 1) : "Bot";
-            finishLevel(winner, humanWon);
+            finishLevel(humanWon ? "Player " + (currentPlayer + 1) : "Bot", humanWon);
             return;
         }
         advanceTurn();
@@ -668,10 +674,10 @@ public class GameGUI extends JPanel implements ColorChooser {
     }
 
     @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
+    protected void paintComponent(Graphics graphics) {
+        super.paintComponent(graphics);
         if (backgroundImage != null) {
-            g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+            graphics.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
         }
     }
 }
