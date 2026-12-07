@@ -180,8 +180,11 @@ public class GameData {
                     break;
                 case VALUE_REVERSE: // id 13 = reverse
                     if (Main.debug) System.out.println("Reverse");
+                    /*
                     reverse = !reverse;
                     turnDirection *= -1;
+                    */
+                    skip = true; // since we only have 2 players just making reverse skip instead
                     break;
                 default:
                     System.out.println("Error indexing card");
