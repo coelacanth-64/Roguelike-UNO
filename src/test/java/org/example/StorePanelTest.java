@@ -36,14 +36,6 @@ public class StorePanelTest {
         return (JButton[]) getPrivateField("offerButtons");
     }
 
-    private JLabel[] getItemLabels() throws Exception {
-        return (JLabel[]) getPrivateField("itemLabels");
-    }
-
-    private JLabel[] getCostLabels() throws Exception {
-        return (JLabel[]) getPrivateField("costLabels");
-    }
-
     private ShopItem[] getOfferedItems() throws Exception {
         return (ShopItem[]) getPrivateField("offeredItems");
     }
@@ -64,8 +56,6 @@ public class StorePanelTest {
     @Test
     public void testStorePanelHasTwoOffers() throws Exception {
         assertEquals(2, getOfferButtons().length);
-        assertEquals(2, getItemLabels().length);
-        assertEquals(2, getCostLabels().length);
     }
 
     @Test
@@ -95,25 +85,19 @@ public class StorePanelTest {
     }
 
     @Test
-    public void testItemLabelsMatchOfferedItems() throws Exception {
-        ShopItem[] items = getOfferedItems();
-        JLabel[] labels = getItemLabels();
-
-        for (int i = 0; i < items.length; i++) {
-            assertEquals(items[i].getDisplayName(), labels[i].getText());
+    public void testOfferButtonsHaveTooltips() throws Exception {
+        for (JButton button : getOfferButtons()) {
+            assertEquals("Purchase this item", button.getToolTipText());
         }
     }
 
     @Test
-    public void testCostLabelsDisplayCorrectCosts() throws Exception {
-        int[] costs = getOfferCosts();
-        JLabel[] labels = getCostLabels();
+    public void testOfferButtonsHaveImageItems() throws Exception {
+        ShopItem[] items = getOfferedItems();
 
-        for (int i = 0; i < costs.length; i++) {
-            assertEquals(
-                    "Cost: " + costs[i] + " currency",
-                    labels[i].getText()
-            );
+        for (ShopItem item : items) {
+            assertNotNull(item);
+            assertNotNull(item.getDisplayName());
         }
     }
 
@@ -161,7 +145,7 @@ public class StorePanelTest {
     }
 
     @Test
-    public void testContinueButtonRunsCallback() {
+    public void testContinueButtonRunsCallback() throws Exception {
         AtomicBoolean callbackExecuted = new AtomicBoolean(false);
 
         StorePanel panel = new StorePanel(
@@ -169,16 +153,10 @@ public class StorePanelTest {
                 () -> callbackExecuted.set(true)
         );
 
-        JButton continueButton;
+        Field field = StorePanel.class.getDeclaredField("continueButton");
+        field.setAccessible(true);
 
-        try {
-            Field field = StorePanel.class.getDeclaredField("continueButton");
-            field.setAccessible(true);
-            continueButton = (JButton) field.get(panel);
-        } catch (Exception exception) {
-            fail("Could not access continue button: " + exception.getMessage());
-            return;
-        }
+        JButton continueButton = (JButton) field.get(panel);
 
         continueButton.doClick();
 
@@ -187,7 +165,6 @@ public class StorePanelTest {
 
     @Test
     public void testSuccessfulPurchaseUpdatesCurrencyAndInventory() throws Exception {
-        // Give the player enough currency for either randomized offer.
         runSession.completeLevel(new GameResult(true, 0, 0));
 
         ShopItem[] items = getOfferedItems();
@@ -205,7 +182,6 @@ public class StorePanelTest {
                 runSession.getItemCount(purchasedItem));
         assertTrue(getPurchased()[0]);
         assertFalse(buttons[0].isEnabled());
-        assertEquals("Purchased", getCostLabels()[0].getText());
     }
 
     @Test

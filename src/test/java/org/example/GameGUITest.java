@@ -86,32 +86,42 @@ public class GameGUITest {
         assertNotNull(powerUpPanel);
         assertEquals(6, powerUpPanel.getComponentCount());
     }
-
+    
     @Test
     public void testPowerUpButtonsHaveNames() {
-        JPanel powerUpPanel = (JPanel)
-                ((BorderLayout) gameGUI.getLayout())
-                        .getLayoutComponent(BorderLayout.EAST);
+    JPanel powerUpPanel = (JPanel)
+            ((BorderLayout) gameGUI.getLayout())
+                    .getLayoutComponent(BorderLayout.EAST);
 
-        String[] expectedNames = {
-                "Hand Swap",
-                "Sticky Hand",
-                "Knife",
-                "Gun",
-                "Magic Trick",
-                "Peek"
-        };
+    String[] expectedNames = {
+            "Hourglass",
+            "Sticky Hand",
+            "Knife",
+            "Toy Gun",
+            "Magic Trick",
+            "Binoculars"
+    };
 
-        for (int i = 0; i < expectedNames.length; i++) {
-            JPanel powerUpComponent =
-                    (JPanel) powerUpPanel.getComponent(i);
+    assertNotNull(powerUpPanel);
+    assertEquals(6, powerUpPanel.getComponentCount());
 
-            JButton button = findButton(powerUpComponent);
+    for (int i = 0; i < expectedNames.length; i++) {
+        JPanel powerUpComponent =
+                (JPanel) powerUpPanel.getComponent(i);
 
-            assertNotNull(button);
-            assertEquals(expectedNames[i], button.getText());
-        }
+        JButton button = findButton(powerUpComponent);
+
+        assertNotNull(button);
+        assertEquals(expectedNames[i], button.getToolTipText());
+        assertEquals(
+                expectedNames[i],
+                button.getAccessibleContext().getAccessibleName()
+        );
+
+        assertNotNull(button.getIcon());
     }
+    }
+
 
     @Test
     public void testHandPanelIsCreated() {
