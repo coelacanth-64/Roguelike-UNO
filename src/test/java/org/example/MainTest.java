@@ -37,10 +37,6 @@ public class MainTest {
         assertTrue(Main.runUIGame);
     }
 
-    @Test
-    public void testConsoleGameIsDisabled() {
-        assertFalse(Main.runConsoleGame);
-    }
 
     @Test
     public void testBotPlayerIndexIsValid() {
@@ -65,6 +61,6 @@ public class MainTest {
 
     @Test
     public void testAtLeastOneGameModeIsEnabled() {
-        assertTrue(Main.runUIGame || Main.runConsoleGame);
+        assertTrue(Main.runUIGame);
     }
 }

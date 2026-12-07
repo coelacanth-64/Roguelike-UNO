@@ -13,7 +13,7 @@ public class Main {
     public static int playerCount = 2;
     public static int botPlayerIndex = 1;
     public static boolean runUIGame = true;
-    public static boolean runConsoleGame = false;
+    //public static boolean runConsoleGame = false;
 
     public static void main(String[] args) {
         if (!runUIGame) {
