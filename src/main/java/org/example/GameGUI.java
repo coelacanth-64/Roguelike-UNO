@@ -275,49 +275,73 @@ public class GameGUI extends JPanel implements ColorChooser {
         }
     }
 
+    
     private void removeSelectedKnifeCard(int cardIndex) {
-        if (isDrawing) {
-            return;
-        }
-
-        if (!knifeSelectionMode) {
-            return;
-        }
-
-        if (!gameData.removeCardFromHand(
-                currentPlayer,
-                cardIndex)) {
-            return;
-        }
-
-        knifeSelectionMode = false;
-        runSession.consumeItem(ShopItem.ITEM_3);
-
-        statusLabel.setText(
-                "Knife: You slashed one of your cards in half");
-
-        refreshHand();
-        updateTurnStats();
-        updatePowerUpUI();
+    if (isDrawing) {
+        return;
     }
+
+    if (!knifeSelectionMode) {
+        return;
+    }
+
+    if (!gameData.removeCardFromHand(
+            currentPlayer,
+            cardIndex)) {
+        return;
+    }
+
+    knifeSelectionMode = false;
+    runSession.consumeItem(ShopItem.ITEM_3);
+
+    // Check whether the Knife removed the player's last card.
+    if (!gameData.isGameEnabled()) {
+        boolean humanWon = currentPlayer != Main.botPlayerIndex;
+
+        String winner = humanWon
+                ? "Player " + (currentPlayer + 1)
+                : "Bot";
+
+        finishLevel(winner, humanWon);
+        return;
+    }
+
+    statusLabel.setText(
+            "Knife: You slashed one of your cards in half");
+
+    refreshHand();
+    updateTurnStats();
+    updatePowerUpUI();
+    }
+
+
 
     private boolean useGun() {
-        int opponentIndex =
-                (currentPlayer + 1) % gameData.getPlayers().size();
+    int opponentIndex = getOpponentIndex();
 
-        boolean removed =
-                gameData.removeRandomCardFromHand(opponentIndex);
+    // Remove one random card from the bot's hand.
+    boolean removed =
+            gameData.removeRandomCardFromHand(opponentIndex);
 
-        if (!removed) {
-            statusLabel.setText(
-                    "Gun: The opponent has no cards to remove!");
-            return false;
-        }
-
+    if (!removed) {
         statusLabel.setText(
-                "Gun: You shot one of your opponents cards out of their hand!");
+                "Gun: Your opponent has no cards to remove!");
+        return false;
+    }
+
+    // Check if the bot has won.
+    if (!gameData.isGameEnabled()) {
+        runSession.consumeItem(ShopItem.ITEM_4);
+        finishLevel("Bot", false);
         return true;
     }
+
+    statusLabel.setText(
+            "Gun: You shot one of your opponent's cards out of their hand!");
+
+    return true;
+    }
+
 
     private boolean useMagicTrick() {
         if (!gameData.randomizeHand(currentPlayer)) {

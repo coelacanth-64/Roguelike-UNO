@@ -372,6 +372,7 @@ public class GameData {
         return true;
     }
 
+
     // Knife: Remove a selected card from the player's own hand
     public boolean removeCardFromHand(int playerIndex, int cardIndex) {
 
@@ -390,32 +391,38 @@ public class GameData {
     // Remove selected card
     player.hand.remove(cardIndex);
 
-    return true;
+    // Check if player has won
+    if (player.hand.isEmpty()) {
+        gameEnabled = false;
+        }
+
+        return true;
     }
 
     // Gun: Remove a random card from the opponent's hand
     public boolean removeRandomCardFromHand(int playerIndex) {
 
-    // Validate player index
     if (playerIndex < 0 || playerIndex >= players.size()) {
         return false;
     }
 
     Player player = players.get(playerIndex);
 
-    // Check if the player has any cards
     if (player.hand.isEmpty()) {
         return false;
     }
 
-    // Select a random card
     int randomIndex = generator.nextInt(player.hand.size());
-
-    // Remove the selected card
     player.hand.remove(randomIndex);
+
+    // Check if the bot has won
+    if (player.hand.isEmpty()) {
+        gameEnabled = false;
+    }
 
     return true;
     }
+
 
     // Magic Trick: Replace player hand with random cards
     public boolean randomizeHand(int playerIndex) {
