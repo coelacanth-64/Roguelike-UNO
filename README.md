@@ -7,25 +7,33 @@ Made by Ashton Ennis and Austin Dossett
 ---------------------------------
 
 #### Introduction
-This project is intended to be a Java-based Roguelike interpretation on the game UNO. Players will make use of cards from UNO, as well as gaining custom cards, to make it through levels of increasing difficulty and beat the game.
+Roguelike UNO is a Java-based take on UNO. Play through increasingly challenging levels, use special items, and earn currency to prepare for the next round.
 
 #### Features
-* A Java Swing interface
-* Fully functional UNO gameplay, including action cards
-* Four-player local play
-* A bot opponent with gameplay decisions based on the state of the game
+* A Java Swing interface with a main menu, game screen, and shop
+* UNO-style gameplay with action cards and a bot opponent
+* Roguelike level progression
+* A between-level shop, persistent currency, and an item inventory
+* Special items that can affect gameplay
 
 #### Requirements
 * Java 18 or later
 * Maven
+* NetBeans is optional; the project can also be opened in another Java IDE that supports Maven
 
 #### How to Run
-* Open as a Maven project and run Main, or
-* Run the included jar file in uno3\out\artifacts\uno3_jar\
+* Open the project as a Maven project in NetBeans or another Java IDE, then run `org.example.Main`, or
+* Run the included JAR from the repository root with `java -jar uno3.jar`
 
-#### Roadmap
-* Levels and roguelike progression
-* Custom cards to enhance gameplay
-* Expand bot and local gameplay options
-* UI Improvements & Themes
+#### Testing
+* Tests use JUnit 4 and are located in `src/test/java`.
+* Run the test suite from the project root with `mvn test`, or run the tests through your IDE.
 
+#### Screenshots
+![Main menu](Showcase%20Photos/menu.png)
+
+![Gameplay](Showcase%20Photos/game.png)
+
+![Shop](Showcase%20Photos/store.png)
+
+![How to play](Showcase%20Photos/howto.png)
